@@ -1,0 +1,122 @@
+{
+  "application_id": "APP-2026-001",
+  "submission_date": "2026-03-28",
+  "property": {
+    "address": "742 Oakridge Drive",
+    "unit": "4B",
+    "city": "Portland",
+    "state": "OR",
+    "zip": "97201",
+    "complex_name": "Oakridge Apartments"
+  },
+  "applicant": {
+    "full_name": "Maria Elena Gonzalez",
+    "date_of_birth": "1989-07-14",
+    "ssn_last_four": "4821",
+    "email": "maria.gonzalez@email.com",
+    "phone": "503-555-0147",
+    "current_address": "1208 Maple Ridge Lane, Apt 3A, Portland, OR 97204",
+    "length_at_current_address_months": 24
+  },
+  "employment": {
+    "employer_name": "TechFlow Inc.",
+    "position": "Senior Marketing Manager",
+    "employment_type": "full-time",
+    "start_date": "2023-01-15",
+    "annual_salary": 85000,
+    "monthly_gross": 7083.33,
+    "supervisor_name": "David Park",
+    "supervisor_phone": "503-555-0200",
+    "is_current": true,
+    "additional_income": {
+      "freelance_monthly": 500,
+      "source": "Marketing consulting"
+    }
+  },
+  "rental_history": [
+    {
+      "address": "1208 Maple Ridge Lane, Apt 3A, Portland, OR 97204",
+      "landlord_name": "Maple Ridge Properties LLC",
+      "landlord_contact": "503-555-0320",
+      "rent_monthly": 1850,
+      "lease_start": "2024-03-01",
+      "lease_end": "2026-04-30",
+      "reason_for_leaving": "Unit too small, need more space",
+      "is_current": true
+    },
+    {
+      "address": "456 Burnside St, Apt 12, Portland, OR 97209",
+      "landlord_name": "Pacific West Rentals",
+      "landlord_contact": "503-555-0441",
+      "rent_monthly": 1600,
+      "lease_start": "2022-02-01",
+      "lease_end": "2024-02-29",
+      "reason_for_leaving": "Lease not renewed — building sold",
+      "is_current": false
+    }
+  ],
+  "eviction_history": {
+    "has_evictions": false,
+    "details": null
+  },
+  "references": [
+    {
+      "type": "landlord",
+      "name": "Jennifer Walsh",
+      "organization": "Maple Ridge Properties LLC",
+      "relationship": "Current landlord",
+      "phone": "503-555-0320",
+      "email": "jwalsh@mapleridgeproperties.com"
+    },
+    {
+      "type": "employer",
+      "name": "David Park",
+      "organization": "TechFlow Inc.",
+      "relationship": "Direct manager",
+      "phone": "503-555-0200",
+      "email": "david.park@techflow.com"
+    },
+    {
+      "type": "personal",
+      "name": "Sofia Hernandez",
+      "organization": null,
+      "relationship": "Friend (8 years)",
+      "phone": "503-555-0987",
+      "email": "sofia.h@email.com"
+    }
+  ],
+  "pets": {
+    "has_pets": true,
+    "pets": [
+      {
+        "type": "cat",
+        "breed": "Domestic Shorthair",
+        "name": "Luna",
+        "weight_lbs": 9,
+        "age_years": 3,
+        "spayed_neutered": true,
+        "vaccinations_current": true
+      }
+    ]
+  },
+  "requested_lease_term": {
+    "desired_move_in": "2026-05-01",
+    "preferred_lease_length_months": 12
+  },
+  "occupants": [
+    {
+      "name": "Maria Elena Gonzalez",
+      "relationship": "Applicant"
+    }
+  ],
+  "supporting_documents_provided": [
+    "pay-stub-jan-2026.pdf",
+    "pay-stub-feb-2026.pdf",
+    "employment-verification-letter.pdf",
+    "landlord-reference-maple-ridge.pdf",
+    "pet-vaccination-records.pdf"
+  ],
+  "applicant_statement": "I am a stable, professional tenant seeking a larger space to accommodate my work-from-home needs. I have an excellent rental history and take great pride in maintaining my home. I look forward to being part of the Oakridge community.",
+  "certify_accuracy": true,
+  "signature_date": "2026-03-28"
+}

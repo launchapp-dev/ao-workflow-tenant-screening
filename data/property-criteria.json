@@ -1,0 +1,70 @@
+{
+  "property": {
+    "name": "Oakridge Apartments",
+    "address": "742 Oakridge Drive",
+    "unit": "4B",
+    "city": "Portland",
+    "state": "OR",
+    "zip": "97201",
+    "property_manager": "Oakridge Property Management LLC",
+    "contact_email": "leasing@oakridgeapts.com",
+    "contact_phone": "503-555-0100"
+  },
+  "unit": {
+    "bedrooms": 2,
+    "bathrooms": 1,
+    "square_feet": 875,
+    "floor": 4,
+    "monthly_rent": 2200,
+    "security_deposit": 2200,
+    "application_fee": 45
+  },
+  "income_requirements": {
+    "minimum_income_to_rent_ratio": 2.5,
+    "minimum_monthly_gross_income": 5500,
+    "minimum_annual_income": 66000,
+    "acceptable_income_types": ["W2 employment", "1099 self-employment", "retirement income", "disability income", "rental income"],
+    "income_verification_documents_required": ["recent_pay_stubs_2_months", "employment_verification_letter"],
+    "income_verification_documents_alternative": ["tax_return_most_recent", "bank_statements_3_months"]
+  },
+  "rental_history_requirements": {
+    "minimum_rental_history_years": 1,
+    "eviction_lookback_period_years": 5,
+    "evictions_allowed": false,
+    "late_payment_tolerance_per_year": 1,
+    "references_required": 1,
+    "reference_types_acceptable": ["landlord", "property_manager"]
+  },
+  "credit_requirements": {
+    "note": "This property does not pull credit reports directly. Creditworthiness is assessed from provided documentation only.",
+    "minimum_credit_indicator": "fair",
+    "acceptable_indicators": ["fair", "good", "excellent"]
+  },
+  "pet_policy": {
+    "pets_allowed": true,
+    "allowed_types": ["cats", "small dogs under 25 lbs"],
+    "prohibited_breeds": ["Pit Bull", "Rottweiler", "Doberman", "German Shepherd"],
+    "maximum_pets": 2,
+    "pet_deposit": 300,
+    "pet_deposit_refundable": true,
+    "pet_monthly_fee": 50,
+    "documentation_required": ["vaccination_records", "spay_neuter_certificate"]
+  },
+  "occupancy_limits": {
+    "maximum_occupants": 2,
+    "note": "Per HUD guidelines: 2 persons per bedroom is the standard"
+  },
+  "lease_terms": {
+    "minimum_lease_months": 12,
+    "maximum_lease_months": 24,
+    "available_start_dates": ["2026-05-01", "2026-05-15", "2026-06-01"]
+  },
+  "additional_policies": {
+    "smoking_allowed": false,
+    "subletting_allowed": false,
+    "background_check_required": false,
+    "renter_insurance_required": true,
+    "renter_insurance_minimum_liability": 100000
+  },
+  "fair_housing_statement": "Oakridge Apartments rents to all qualified applicants without regard to race, color, national origin, religion, sex, familial status, disability, or any other protected characteristic under federal, state, or local law. All applicants are evaluated exclusively on objective, documented financial and rental history criteria."
+}

@@ -1,0 +1,48 @@
+default_workflow_ref: tenant-screening
+
+workflows:
+  - id: tenant-screening
+    name: "Tenant Screening Pipeline"
+    description: "End-to-end rental application screening: intake validation, employment/income verification, rental history review, holistic risk scoring, landlord-ready report generation, and document drafting (lease or denial notice)"
+    phases:
+      - receive-application:
+          on_verdict:
+            incomplete:
+              target: receive-application
+          max_rework_attempts: 3
+      - verify-employment:
+          on_verdict:
+            rework:
+              target: receive-application
+            fail:
+              target: reject-application
+          max_rework_attempts: 2
+      - check-references
+      - score-risk:
+          on_verdict:
+            rework:
+              target: verify-employment
+          max_rework_attempts: 2
+      - generate-report:
+          on_verdict:
+            approved:
+              target: draft-documents
+            denied:
+              target: draft-documents
+      - landlord-review:
+          on_verdict:
+            approved:
+              target: draft-documents
+            denied:
+              target: draft-documents
+            waitlisted:
+              target: draft-documents
+      - draft-documents
+      - reject-application
+    post_success:
+      merge:
+        strategy: squash
+        target_branch: main
+        create_pr: true
+        auto_merge: true
+        cleanup_worktree: true

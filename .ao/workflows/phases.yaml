@@ -1,0 +1,225 @@
+phases:
+  receive-application:
+    mode: agent
+    agent: application-intake
+    directive: |
+      Process the incoming rental application from data/application.json.
+
+      Steps:
+      1. Read data/application.json to load the applicant's submitted information
+      2. Read data/property-criteria.json to understand what this property requires
+      3. List all files present in supporting-documents/ to build a document inventory
+      4. Verify completeness of all required fields (full name, DOB, employment, rental history,
+         references, income, SSN placeholder, requested move-in date, pet disclosure)
+      5. Write data/validated-application.json with parsed/normalized data and document_inventory
+      6. Return a decision contract with verdict "complete" or "incomplete"
+
+      If incomplete, list every missing item clearly so the applicant knows exactly what to resubmit.
+      If complete, confirm with a summary of what was received and is ready for verification.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reason]
+      verdicts: [complete, incomplete]
+
+  verify-employment:
+    mode: agent
+    agent: employment-verifier
+    directive: |
+      Verify the applicant's employment and income from provided documentation.
+
+      Steps:
+      1. Read data/validated-application.json for stated employment and income claims
+      2. Read data/property-criteria.json for the minimum income requirement
+      3. Review all documents in supporting-documents/ relevant to employment:
+         - Pay stubs (check for employer name, pay period, year-to-date earnings)
+         - Employment verification letter (check for position, salary, tenure)
+         - Tax returns or W2s if provided
+      4. Cross-reference all sources for consistency
+      5. Calculate income-to-rent ratio: verified_monthly_income / monthly_rent from property-criteria
+      6. Write data/employment-verification.json with complete results
+      7. Return decision verdict
+
+      Use sequential-thinking to reason through each document systematically before concluding.
+      Flag any discrepancy > 5% between stated and documented income.
+
+      Verdicts:
+      - "verified": all documents consistent, income confirmed, sufficient for property
+      - "rework": documents unclear, missing, or inconsistent — specify exactly what's needed
+      - "fail": strong evidence of fraudulent documents (never use this lightly — document evidence)
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reason]
+      verdicts: [verified, rework, fail]
+
+  check-references:
+    mode: agent
+    agent: reference-checker
+    directive: |
+      Evaluate the applicant's rental history and references from provided documentation.
+
+      Steps:
+      1. Read data/validated-application.json for listed prior tenancies and references
+      2. Read data/property-criteria.json for eviction lookback period and history requirements
+      3. Review all reference letters and rental history documents in supporting-documents/
+      4. Assess each prior tenancy: duration, stated departure reason, reference letter quality
+      5. Check for any disclosed eviction history — apply lookback period from property criteria
+      6. Identify gaps in rental history and assess whether explanations are plausible
+      7. Cross-check rental dates against employment dates for overall consistency
+      8. Write data/reference-report.json with complete assessment
+      9. Note any red flags clearly and specifically
+
+      Base all assessments only on what is documented. Do not penalize for information absence
+      if the applicant's history genuinely doesn't include that information (e.g., first-time renter).
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  score-risk:
+    mode: agent
+    agent: risk-scorer
+    directive: |
+      Perform a holistic risk assessment using all verification results to produce a final score
+      and recommendation.
+
+      Steps:
+      1. Read all input files: data/validated-application.json, data/employment-verification.json,
+         data/reference-report.json, data/property-criteria.json
+      2. Use the sequential-thinking MCP server to reason through each scoring factor systematically:
+         - Income Factor (25%): ratio vs. required, source stability
+         - Employment Factor (20%): tenure, stability, employment type
+         - Rental History Factor (30%): track record, reference quality, evictions
+         - Document Quality Factor (15%): completeness and consistency
+         - Property-Specific Factor (10%): pet compliance, occupancy, lease term match
+      3. Check all disqualifying conditions first — if any present, verdict is automatically "denied"
+      4. Calculate weighted composite score (0-100)
+      5. Write data/risk-assessment.json with full scoring breakdown and reasoning
+      6. Use memory MCP to log this application to the pipeline state tracker
+      7. Return decision verdict
+
+      Thresholds: approved (score >= 70, no disqualifiers), conditional (50-69), denied (< 50 OR disqualifier)
+      Use "rework" only if you find genuinely contradictory data that requires re-verification.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reason]
+      verdicts: [approved, conditional, denied, rework]
+
+  generate-report:
+    mode: agent
+    agent: report-generator
+    directive: |
+      Synthesize all screening results into a professional landlord-ready report.
+
+      Steps:
+      1. Read all data files: validated-application.json, employment-verification.json,
+         reference-report.json, risk-assessment.json, property-criteria.json
+      2. Write documents/screening-report.md following the required structure:
+         - Executive Summary (recommendation, risk level, key metrics at a glance)
+         - Applicant Profile (objective facts)
+         - Employment & Income (verified figures, ratio analysis)
+         - Rental History (prior tenancies, reference quality, eviction check)
+         - Property Criteria Compliance (checklist format)
+         - Risk Assessment (score, factor breakdown, reasoning)
+         - Recommendation with rationale
+         - Conditions (if conditional approval)
+         - Next Steps for landlord
+      3. Return a decision verdict that matches the risk_assessment recommendation
+
+      The report must be thorough enough to serve as an audit record and stand alone as a
+      compliance document. Keep language professional and objective throughout.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+    decision_contract:
+      required_fields: [verdict, reason]
+      verdicts: [approved, conditional, denied]
+
+  landlord-review:
+    mode: manual
+    directive: |
+      LANDLORD ACTION REQUIRED: Review the screening report and make a final decision.
+
+      This application has been scored as CONDITIONAL — it meets some but not all criteria,
+      or is borderline. The risk scorer has flagged it for your judgment.
+
+      Please review:
+      - documents/screening-report.md — the complete screening report with all findings
+      - data/risk-assessment.json — risk score, factor breakdown, and conditions proposed
+
+      Your options:
+      - approved: Accept the application (with or without conditions from the risk assessment)
+      - denied: Decline the application
+      - waitlisted: Place applicant on waitlist for this or future units
+
+      After deciding, record your decision in data/landlord-decision.json:
+      {
+        "decision": "approved|denied|waitlisted",
+        "decision_date": "YYYY-MM-DD",
+        "decided_by": "your name or role",
+        "conditions_accepted": [],
+        "reason": "brief rationale",
+        "waitlist_position": null
+      }
+
+      Then submit verdict: approved, denied, or waitlisted.
+    decision_contract:
+      required_fields: [verdict]
+      verdicts: [approved, denied, waitlisted]
+
+  draft-documents:
+    mode: agent
+    agent: lease-drafter
+    directive: |
+      Draft the appropriate legal documents based on the final screening decision.
+
+      Steps:
+      1. Read data/risk-assessment.json to get the recommendation
+      2. Check if data/landlord-decision.json exists — if so, use that as the final decision
+         (it overrides risk-assessment for conditional cases that went through landlord review)
+      3. Read data/validated-application.json for applicant details
+      4. Read data/property-criteria.json for lease terms, rent, deposit amounts
+      5. Read templates/lease-template.md as the base for lease drafting
+      6. Draft the appropriate document(s):
+         - APPROVED → documents/lease-agreement.md (complete, ready-to-sign draft)
+         - DENIED → documents/denial-notice.md (FCRA-compliant adverse action notice)
+         - WAITLISTED → documents/waitlist-notice.md (acknowledgment and next steps)
+      7. For denial notices: cite ONLY objective, documented criteria in the denial reasons.
+         Include required FCRA adverse action disclosures.
+      8. For lease agreements: include all conditions if conditional approval was granted.
+
+      Double-check: denial reasons must reference only income, rental history, eviction record,
+      or other objective screening criteria — never protected class characteristics.
+    capabilities:
+      mutates_state: true
+      writes_files: true
+
+  reject-application:
+    mode: command
+    command:
+      program: bash
+      args:
+        - "-c"
+        - |
+          TIMESTAMP=$(date -u +"%Y-%m-%dT%H:%M:%SZ")
+          APPLICANT=$(python3 -c "import json; d=json.load(open('data/validated-application.json')); print(d.get('full_name','Unknown'))" 2>/dev/null || echo "Unknown")
+          REASON=$(python3 -c "import json; d=json.load(open('data/employment-verification.json')); print(d.get('verification_notes','Document fraud detected'))" 2>/dev/null || echo "Fraudulent documents detected")
+          cat > data/rejection-log.json << EOF
+          {
+            "rejection_timestamp": "$TIMESTAMP",
+            "applicant_name": "$APPLICANT",
+            "rejection_stage": "employment-verification",
+            "rejection_reason": "$REASON",
+            "fair_housing_review": "Rejection based solely on document authenticity criteria, not on any protected class characteristic",
+            "adverse_action_notice_required": true,
+            "record_retention_years": 7
+          }
+          EOF
+          echo "Rejection logged at $TIMESTAMP for $APPLICANT"
+          echo "Record retained per 7-year fair housing audit requirement"
+      cwd_mode: task_root
+      timeout_secs: 30
